@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import axios, { AxiosInstance } from 'axios';
 import { WompiPaymentPort, WompiPaymentResult, CardTokenResult } from '../../core/ports/wompi-payment.port';
 import { Ok, Err, Result, fromPromise } from '../../core/domain/rop';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class WompiPaymentAdapter implements WompiPaymentPort {
@@ -80,6 +81,11 @@ export class WompiPaymentAdapter implements WompiPaymentPort {
     }
   }
 
+  private generateSignature(reference: string, amountInCents: number): string {
+    const signatureString = `${reference}${amountInCents}COP${this.integrityKey}`;
+    return crypto.createHash('sha256').update(signatureString).digest('hex');
+  }
+
   async createTransaction(
     acceptanceToken: string,
     amountInCents: number,
@@ -88,32 +94,39 @@ export class WompiPaymentAdapter implements WompiPaymentPort {
     cardToken: string,
     installments: number = 1,
   ): Promise<WompiPaymentResult> {
-    const response = await this.client.post('/transactions', {
-      acceptance_token: acceptanceToken,
-      amount_in_cents: amountInCents,
-      currency: 'COP',
-      reference: reference,
-      customer_email: customerEmail,
-      payment_method: {
-        type: 'CARD',
-        token: cardToken,
-        installments: installments,
-      },
-      payment_method_type: 'CARD',
-    }, {
-      headers: {
-        'Authorization': `Bearer ${this.privateKey}`,
-      },
-    });
+    try {
+      const signature = this.generateSignature(reference, amountInCents);
+      
+      const response = await this.client.post('/transactions', {
+        acceptance_token: acceptanceToken,
+        amount_in_cents: amountInCents,
+        currency: 'COP',
+        customer_email: customerEmail,
+        reference: reference,
+        signature: signature,
+        payment_method: {
+          type: 'CARD',
+          token: cardToken,
+          installments: installments,
+        },
+      }, {
+        headers: {
+          'Authorization': `Bearer ${this.privateKey}`,
+        },
+      });
 
-    const data = response.data.data;
-    return {
-      id: data.id,
-      status: data.status,
-      statusMessage: data.status_message,
-      cardLastFour: data.payment_method?.extra?.last_four,
-      cardBrand: data.payment_method?.extra?.brand,
-    };
+      const data = response.data.data;
+      return {
+        id: data.id,
+        status: data.status,
+        statusMessage: data.status_message,
+        cardLastFour: data.payment_method?.extra?.last_four,
+        cardBrand: data.payment_method?.extra?.brand,
+      };
+    } catch (error: any) {
+      console.error('Error creating transaction:', error.response?.data || error.message);
+      throw error;
+    }
   }
 
   async getTransactionStatus(transactionId: string): Promise<WompiPaymentResult> {

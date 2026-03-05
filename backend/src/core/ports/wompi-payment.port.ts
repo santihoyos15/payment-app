@@ -1,6 +1,6 @@
 export interface WompiPaymentResult {
   id: string;
-  status: 'APPROVED' | 'DECLINED' | 'VOIDED';
+  status: 'APPROVED' | 'DECLINED' | 'VOIDED' | 'PENDING';
   statusMessage?: string;
   cardLastFour?: string;
   cardBrand?: string;

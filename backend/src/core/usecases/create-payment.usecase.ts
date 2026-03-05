@@ -99,13 +99,27 @@ export class CreatePaymentUseCase {
               dto.installments || 1,
             );
 
+            // Wompi returns PENDING initially, we need to check status after a delay
             if (paymentResult.status === 'APPROVED') {
               finalStatus = TransactionStatus.APPROVED;
               wompiTransactionId = paymentResult.id;
               await this.productAdapter.updateStock(dto.productId, dto.quantity);
+            } else if (paymentResult.status === 'PENDING') {
+              // Wait 3 seconds and check final status
+              await new Promise(resolve => setTimeout(resolve, 3000));
+              const finalResult = await this.wompiPayment.getTransactionStatus(paymentResult.id);
+              
+              if (finalResult.status === 'APPROVED') {
+                finalStatus = TransactionStatus.APPROVED;
+                wompiTransactionId = finalResult.id;
+                await this.productAdapter.updateStock(dto.productId, dto.quantity);
+              } else {
+                finalStatus = TransactionStatus.DECLINED;
+                errorMessage = finalResult.statusMessage || `Transaction ${finalResult.status}`;
+              }
             } else {
               finalStatus = TransactionStatus.DECLINED;
-              errorMessage = paymentResult.statusMessage;
+              errorMessage = paymentResult.statusMessage || `Transaction ${paymentResult.status}`;
             }
           }
         }
