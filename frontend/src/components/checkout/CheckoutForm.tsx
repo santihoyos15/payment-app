@@ -45,10 +45,17 @@ const CheckoutForm: React.FC = () => {
   };
 
   const handleOpenCardModal = () => {
-    if (validateCustomerAndDelivery()) {
+    console.log('Opening card modal...');
+    const isValid = validateCustomerAndDelivery();
+    console.log('Validation result:', isValid);
+    if (isValid) {
       const brand = getCardBrand(cardInfo.number);
+      console.log('Card brand:', brand);
       setCardBrand(brand);
       setShowCardModal(true);
+      console.log('Modal should be open now');
+    } else {
+      console.log('Validation failed, errors:', errors);
     }
   };
 
@@ -69,9 +76,42 @@ const CheckoutForm: React.FC = () => {
     dispatch(setCardInfo({ [name]: formattedValue }));
   };
 
+  const validateCardInfo = (): boolean => {
+    const newErrors: { [key: string]: string } = {};
+    
+    // Validate card holder name - must have at least 2 words (first and last name)
+    const cardHolder = cardInfo.holder.trim();
+    const nameParts = cardHolder.split(/\s+/).filter(part => part.length > 0);
+    if (nameParts.length < 2) {
+      newErrors.cardHolder = 'Ingrese nombre y apellido completos';
+    } else if (cardHolder.length < 5) {
+      newErrors.cardHolder = 'El nombre es muy corto';
+    }
+    
+    // Validate card number
+    if (cardInfo.number.replace(/\s/g, '').length < 13) {
+      newErrors.cardNumber = 'Número de tarjeta inválido';
+    }
+    
+    // Validate expiry
+    if (!cardInfo.expMonth || !cardInfo.expYear) {
+      newErrors.cardExpiry = 'Fecha de vencimiento requerida';
+    }
+    
+    // Validate CVV
+    if (cardInfo.cvv.length < 3) {
+      newErrors.cardCvv = 'CVV inválido';
+    }
+    
+    setErrors(prev => ({ ...prev, ...newErrors }));
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleProceedToSummary = () => {
-    setShowCardModal(false);
-    dispatch(nextStep());
+    if (validateCardInfo()) {
+      setShowCardModal(false);
+      dispatch(nextStep());
+    }
   };
 
   return (

@@ -74,6 +74,8 @@ export class CreatePaymentUseCase {
 
       try {
         const acceptanceToken = await this.wompiPayment.getAcceptanceToken();
+        console.log('Acceptance token obtained');
+        
         const tokenResult = await this.wompiPayment.tokenizeCard(
           dto.cardNumber,
           dto.cardExpMonth,
@@ -81,11 +83,14 @@ export class CreatePaymentUseCase {
           dto.cardCvv,
           dto.cardHolder,
         );
+        console.log('Tokenization result:', JSON.stringify(tokenResult));
 
         if (tokenResult.status !== 'CREATED') {
+          console.error('Tokenization failed with status:', tokenResult.status);
           finalStatus = TransactionStatus.DECLINED;
           errorMessage = 'Failed to tokenize card';
         } else {
+          console.log('Tokenization successful, token ID:', tokenResult.id);
           if (!tokenResult.id) {
             finalStatus = TransactionStatus.DECLINED;
             errorMessage = 'Failed to get card token';
@@ -113,6 +118,10 @@ export class CreatePaymentUseCase {
                 finalStatus = TransactionStatus.APPROVED;
                 wompiTransactionId = finalResult.id;
                 await this.productAdapter.updateStock(dto.productId, dto.quantity);
+              } else if (finalResult.status === 'PENDING') {
+                // Still pending after check, don't show as error
+                finalStatus = TransactionStatus.PENDING;
+                wompiTransactionId = finalResult.id;
               } else {
                 finalStatus = TransactionStatus.DECLINED;
                 errorMessage = finalResult.statusMessage || `Transaction ${finalResult.status}`;
