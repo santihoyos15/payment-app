@@ -55,22 +55,29 @@ export class WompiPaymentAdapter implements WompiPaymentPort {
     cvc: string,
     cardHolder: string,
   ): Promise<CardTokenResult> {
-    const response = await this.client.post('/tokens/cards', {
-      number: cardNumber,
-      exp_month: expMonth,
-      exp_year: expYear,
-      cvc: cvc,
-      card_holder: cardHolder,
-    }, {
-      headers: {
-        'Authorization': `Bearer ${this.publicKey}`,
-      },
-    });
+    try {
+      const response = await this.client.post('/tokens/cards', {
+        number: cardNumber,
+        exp_month: expMonth,
+        exp_year: expYear,
+        cvc: cvc,
+        card_holder: cardHolder,
+      }, {
+        headers: {
+          'Authorization': `Bearer ${this.publicKey}`,
+        },
+      });
 
-    return {
-      id: response.data.data.id,
-      status: response.data.data.status,
-    };
+      return {
+        id: response.data.data.id,
+        status: response.data.data.status,
+      };
+    } catch (error: any) {
+      console.error('Error tokenizing card:', error.response?.data || error.message);
+      return {
+        status: 'ERROR',
+      };
+    }
   }
 
   async createTransaction(

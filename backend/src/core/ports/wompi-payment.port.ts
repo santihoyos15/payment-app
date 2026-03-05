@@ -7,7 +7,7 @@ export interface WompiPaymentResult {
 }
 
 export interface CardTokenResult {
-  id: string;
+  id?: string;
   status: string;
 }
 

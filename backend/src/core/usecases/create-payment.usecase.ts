@@ -82,26 +82,31 @@ export class CreatePaymentUseCase {
           dto.cardHolder,
         );
 
-        if (tokenResult.status !== 'APPROVED') {
+        if (tokenResult.status !== 'CREATED') {
           finalStatus = TransactionStatus.DECLINED;
           errorMessage = 'Failed to tokenize card';
         } else {
-          const paymentResult = await this.wompiPayment.createTransaction(
-            acceptanceToken,
-            Math.round(totalAmount * 100),
-            reference,
-            dto.customerEmail,
-            tokenResult.id,
-            dto.installments || 1,
-          );
-
-          if (paymentResult.status === 'APPROVED') {
-            finalStatus = TransactionStatus.APPROVED;
-            wompiTransactionId = paymentResult.id;
-            await this.productAdapter.updateStock(dto.productId, dto.quantity);
-          } else {
+          if (!tokenResult.id) {
             finalStatus = TransactionStatus.DECLINED;
-            errorMessage = paymentResult.statusMessage;
+            errorMessage = 'Failed to get card token';
+          } else {
+            const paymentResult = await this.wompiPayment.createTransaction(
+              acceptanceToken,
+              Math.round(totalAmount * 100),
+              reference,
+              dto.customerEmail,
+              tokenResult.id,
+              dto.installments || 1,
+            );
+
+            if (paymentResult.status === 'APPROVED') {
+              finalStatus = TransactionStatus.APPROVED;
+              wompiTransactionId = paymentResult.id;
+              await this.productAdapter.updateStock(dto.productId, dto.quantity);
+            } else {
+              finalStatus = TransactionStatus.DECLINED;
+              errorMessage = paymentResult.statusMessage;
+            }
           }
         }
       } catch (paymentError: any) {
