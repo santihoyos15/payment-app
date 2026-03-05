@@ -70,7 +70,7 @@ export class WompiPaymentAdapter implements WompiPaymentPort {
 
       return {
         id: response.data.data.id,
-        status: response.data.data.status,
+        status: response.data.status,
       };
     } catch (error: any) {
       console.error('Error tokenizing card:', error.response?.data || error.message);
