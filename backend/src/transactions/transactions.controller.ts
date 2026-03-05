@@ -22,6 +22,11 @@ export class TransactionsController {
     return this.transactionsService.findById(id);
   }
 
+  @Get(':id/status')
+  async refreshStatus(@Param('id') id: string) {
+    return this.transactionsService.refreshStatus(id);
+  }
+
   @Get('reference/:reference')
   async findByReference(@Param('reference') reference: string) {
     return this.transactionsService.findByReference(reference);
