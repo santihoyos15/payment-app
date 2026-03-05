@@ -40,7 +40,7 @@ export class WompiPaymentAdapter implements WompiPaymentPort {
 
   async getAcceptanceToken(): Promise<string> {
     try {
-      const response = await this.client.get('/merchants/${this.publicKey}');
+      const response = await this.client.get(`/merchants/${this.publicKey}`);
       return response.data.data.presigned_acceptance.acceptance_token;
     } catch (error) {
       console.error('Error getting acceptance token:', error);
