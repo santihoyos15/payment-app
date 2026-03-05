@@ -39,19 +39,12 @@ export class TransactionsService {
       throw new NotFoundException('Transaction not found');
     }
 
-    // If no Wompi transaction ID, return current status
+    // If no external transaction ID, return current status
     if (!transaction.wompiTransactionId) {
-      return { transaction, updated: false, message: 'No Wompi transaction associated' };
+      return { transaction, updated: false, message: 'No external transaction associated' };
     }
 
-    // If already in final state, don't refresh
-    if (transaction.status === TransactionStatus.APPROVED || 
-        transaction.status === TransactionStatus.DECLINED ||
-        transaction.status === TransactionStatus.VOIDED) {
-      return { transaction, updated: false, message: 'Transaction already in final state' };
-    }
-
-    // Query Wompi for current status
+    // Query payment gateway for current status
     const wompiResult = await this.wompiPaymentAdapter.getTransactionStatus(transaction.wompiTransactionId);
     
     // Map Wompi status to our status

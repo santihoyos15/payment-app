@@ -138,7 +138,7 @@ const PaymentSummary: React.FC = () => {
         </button>
 
         <p className="security-notice">
-          🔒 Pago seguro con Wompi
+          🔒 Pago seguro
         </p>
       </div>
     </div>

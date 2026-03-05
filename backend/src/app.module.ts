@@ -19,7 +19,7 @@ import { DeliveriesModule } from './deliveries/deliveries.module';
         if (dbType === 'sqlite') {
           return {
             type: 'sqlite',
-            database: configService.get('SQLITE_DB', 'wompi.db'),
+            database: configService.get('SQLITE_DB', 'payment.db'),
             entities: [__dirname + '/**/*.entity{.ts,.js}'],
             synchronize: true,
           };
@@ -31,7 +31,7 @@ import { DeliveriesModule } from './deliveries/deliveries.module';
           port: configService.get<number>('POSTGRES_PORT', 5432),
           username: configService.get('POSTGRES_USER', 'postgres'),
           password: configService.get('POSTGRES_PASSWORD', 'postgres'),
-          database: configService.get('POSTGRES_DB', 'wompi'),
+          database: configService.get('POSTGRES_DB', 'payment'),
           entities: [__dirname + '/**/*.entity{.ts,.js}'],
           synchronize: true,
         };

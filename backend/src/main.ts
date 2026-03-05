@@ -8,7 +8,7 @@ async function bootstrap() {
   
   app.use(helmet());
   app.enableCors({
-    origin: ['http://localhost:3000', 'http://localhost:5173'],
+    origin: ['http://localhost:3000', 'http://localhost:5173', 'http://98.92.166.161'],
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     credentials: true,
   });

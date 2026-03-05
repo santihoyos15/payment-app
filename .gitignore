@@ -69,3 +69,5 @@ Wompi*.pdf
 
 # Docker compose with potential secrets
 docker-compose.yml
+deploy/ec2-deployment-info.txt
+payment-app-key.pem

@@ -78,7 +78,7 @@ if (result.success) {
 ### Backend
 - **Framework**: NestJS 11 (TypeScript 5.9)
 - **Database**: SQLite with TypeORM
-- **Payment Gateway**: Wompi API (Sandbox)
+- **Payment Gateway**: Third-party API (Sandbox)
 - **Architecture**: Hexagonal with Ports & Adapters
 - **Patterns**: ROP, Dependency Injection, Repository Pattern
 - **Security**: Helmet, CORS, Input Validation
@@ -100,7 +100,7 @@ if (result.success) {
 │   │   │   ├── ports/           # Repository & Service interfaces
 │   │   │   └── usecases/        # Business logic (CreatePaymentUseCase)
 │   │   ├── infrastructure/
-│   │   │   ├── adapters/        # WompiPaymentAdapter
+│   │   │   ├── adapters/        # PaymentGatewayAdapter
 │   │   │   └── persistence/     # TypeORM adapters
 │   │   ├── products/            # Products module
 │   │   ├── transactions/        # Transactions module
@@ -480,7 +480,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🙏 Acknowledgments
 
-- Payment processing powered by Wompi API
+- Payment processing powered by third-party payment gateway API
 - Built with NestJS and React
 - Architecture patterns from Domain-Driven Design
 - Inspired by clean architecture principles
